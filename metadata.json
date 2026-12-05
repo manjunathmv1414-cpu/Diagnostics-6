@@ -1,0 +1,6 @@
+{
+  "name": "Kora Diagnostics",
+  "description": "Contemporary diagnostics centre providing blood laboratory services, ultrasound, digital X-ray, ECG, TMT, preventive health packages, and doctor consultations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
