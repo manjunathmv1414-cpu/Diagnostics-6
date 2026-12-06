@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Activity,
   CalendarCheck,
@@ -14,6 +14,16 @@ import {
   Waves,
 } from 'lucide-react';
 import type { ServiceId } from '../data/diagnosticsData';
+
+import heroClinicianImg from '../assets/images/hero_diagnostic_clinician_1796483237649.jpg';
+import patientConsultationImg from '../assets/images/patient_consultation_care_1796483238391.jpg';
+import bloodLabImg from '../assets/images/service_blood_lab_1796483238482.jpg';
+import bloodTubesImg from '../assets/images/blood_lab_tubes_detail_1796483238991.jpg';
+import ultrasoundImg from '../assets/images/service_ultrasound_suite_1796483239757.jpg';
+import xrayImg from '../assets/images/service_xray_imaging_1796483241192.jpg';
+import ecgCardiacImg from '../assets/images/service_ecg_cardiac_1796483241212.jpg';
+import tmtStressImg from '../assets/images/service_tmt_stress_1796483241766.jpg';
+import facilityLoungeImg from '../assets/images/facility_reception_lounge_1796483242619.jpg';
 
 export function KoraLogoMark({
   inverted = false,
@@ -152,6 +162,67 @@ export type ClinicalVisualVariant =
   | 'facility'
   | 'packages';
 
+const PHOTO_ASSETS: Record<
+  ClinicalVisualVariant,
+  { src: string; alt: string; objectPosition?: string }
+> = {
+  hero: {
+    src: heroClinicianImg,
+    alt: 'Diagnostic specialist reviewing medical scans at a modern clinical workstation',
+    objectPosition: 'object-center',
+  },
+  consultation: {
+    src: patientConsultationImg,
+    alt: 'Clinician consulting attentively with a patient in a sunlit diagnostic consultation room',
+    objectPosition: 'object-center',
+  },
+  blood: {
+    src: bloodLabImg,
+    alt: 'Laboratory specialist preparing blood diagnostic samples at a modern automated bench',
+    objectPosition: 'object-center',
+  },
+  'blood-tubes': {
+    src: bloodTubesImg,
+    alt: 'Sterile glass clinical specimen tubes arranged in a brushed aluminum laboratory rack',
+    objectPosition: 'object-center',
+  },
+  ultrasound: {
+    src: ultrasoundImg,
+    alt: 'Diagnostic sonographer performing a calm ultrasound examination in a contemporary imaging suite',
+    objectPosition: 'object-center',
+  },
+  xray: {
+    src: xrayImg,
+    alt: 'Modern digital X-ray radiography suite with overhead imaging unit and examination table',
+    objectPosition: 'object-center',
+  },
+  ecg: {
+    src: ecgCardiacImg,
+    alt: 'Cardiac specialist reviewing a 12-lead resting electrocardiogram trace on a clinical monitor',
+    objectPosition: 'object-center',
+  },
+  cardiac: {
+    src: ecgCardiacImg,
+    alt: 'Cardiac diagnostics specialist evaluating electrocardiogram rhythms in a sunlit cardiology suite',
+    objectPosition: 'object-center',
+  },
+  tmt: {
+    src: tmtStressImg,
+    alt: 'Contemporary treadmill stress testing room with medical diagnostic treadmill and cardiac telemetry console',
+    objectPosition: 'object-center',
+  },
+  facility: {
+    src: facilityLoungeImg,
+    alt: 'Calm contemporary diagnostics centre reception desk and sunlit patient waiting lounge',
+    objectPosition: 'object-center',
+  },
+  packages: {
+    src: patientConsultationImg,
+    alt: 'Preventive health check consultation in a modern diagnostics centre',
+    objectPosition: 'object-top',
+  },
+};
+
 export function ClinicalArtwork({
   variant,
   caption,
@@ -165,22 +236,52 @@ export function ClinicalArtwork({
   showCaption?: boolean;
   roundedClass?: string;
 }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const photo = PHOTO_ASSETS[variant];
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [variant]);
+
   return (
     <div
-      className={`relative overflow-hidden select-none ${roundedClass} ${className}`}
-      role="img"
-      aria-label={caption || `Representative clinical illustration for ${variant}`}
+      className={`relative overflow-hidden select-none bg-[#E9F1F7] ${roundedClass} ${className}`}
     >
-      {variant === 'hero' && <HeroDiagnosticScene />}
-      {variant === 'consultation' && <ConsultationScene />}
-      {variant === 'blood' && <BloodLabScene />}
-      {variant === 'blood-tubes' && <SpecimenTubesScene />}
-      {variant === 'ultrasound' && <UltrasoundScene />}
-      {variant === 'xray' && <XrayScene />}
-      {(variant === 'ecg' || variant === 'cardiac') && <EcgCardiacScene />}
-      {variant === 'tmt' && <TmtStressScene />}
-      {variant === 'facility' && <FacilityLoungeScene />}
-      {variant === 'packages' && <HealthPackagesScene />}
+      {!imgFailed && photo ? (
+        <img
+          src={photo.src}
+          alt={caption || photo.alt}
+          referrerPolicy="no-referrer"
+          loading={variant === 'hero' ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={() => setImgFailed(true)}
+          className={`w-full h-full object-cover ${photo.objectPosition || 'object-center'}`}
+        />
+      ) : (
+        <div
+          className="w-full h-full"
+          role="img"
+          aria-label={caption || photo.alt}
+        >
+          {variant === 'hero' && <HeroDiagnosticScene />}
+          {variant === 'consultation' && <ConsultationScene />}
+          {variant === 'blood' && <BloodLabScene />}
+          {variant === 'blood-tubes' && <SpecimenTubesScene />}
+          {variant === 'ultrasound' && <UltrasoundScene />}
+          {variant === 'xray' && <XrayScene />}
+          {(variant === 'ecg' || variant === 'cardiac') && <EcgCardiacScene />}
+          {variant === 'tmt' && <TmtStressScene />}
+          {variant === 'facility' && <FacilityLoungeScene />}
+          {variant === 'packages' && <HealthPackagesScene />}
+        </div>
+      )}
+
+      {variant === 'xray' && !imgFailed && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-8 h-12 bg-gradient-to-b from-transparent via-[#E5F77D]/25 to-transparent animate-scan-sweep"
+        />
+      )}
 
       {showCaption && caption && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#290204]/85 via-[#290204]/45 to-transparent px-4 py-3 text-xs text-[#E9F1F7]/95">
